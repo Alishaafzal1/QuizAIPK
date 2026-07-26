@@ -1,0 +1,6 @@
+{
+  "name": "QuizGen AI Pakistan",
+  "description": "AI-powered MCQ generator for Pakistani university students tailored for HEC, NUST, FAST, LUMS, GIKI, and UET curricula.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
