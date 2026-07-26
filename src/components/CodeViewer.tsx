@@ -1,103 +1,148 @@
 import React, { useState } from 'react';
 import { Copy, Check, FileCode, Download, ExternalLink } from 'lucide-react';
 
-const APP_PY_CONTENT = [
-  'import streamlit as st',
-  'import google.generativeai as genai',
+const STATIC_INDEX_HTML_CONTENT = [
+  '<!DOCTYPE html>',
+  '<html lang="en" class="h-full bg-[#F3F4F6]">',
+  '<head>',
+  '  <meta charset="UTF-8" />',
+  '  <meta name="viewport" content="width=device-width, initial-scale=1.0" />',
+  '  <title>🇵🇰 QuizGen AI Pakistan - HEC & University MCQ Generator</title>',
+  '  <script src="https://cdn.tailwindcss.com"></script>',
+  '  <script>',
+  '    tailwind.config = {',
+  '      theme: { extend: { colors: { pakgreen: "#006633", pakdark: "#004d26" } } }',
+  '    }',
+  '  </script>',
+  '  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />',
+  '  <style>body { font-family: "Plus Jakarta Sans", sans-serif; }</style>',
+  '</head>',
+  '<body class="min-h-screen flex flex-col text-slate-800 select-none">',
+  '',
+  '  <header class="h-16 flex items-center justify-between px-4 sm:px-8 bg-white border-b border-slate-200 shadow-sm sticky top-0 z-10">',
+  '    <div class="flex items-center space-x-3">',
+  '      <div class="w-8 h-8 bg-pakgreen rounded-lg flex items-center justify-center text-white font-bold text-xs shadow-sm">🇵🇰</div>',
+  '      <h1 class="text-lg sm:text-xl font-bold tracking-tight text-slate-900">QuizGen <span class="text-pakgreen">AI</span> Pakistan</h1>',
+  '    </div>',
+  '    <span class="text-xs font-medium px-3 py-1 bg-green-100 text-pakgreen rounded-full border border-green-200">✨ Gemini 1.5 Flash Connected</span>',
+  '  </header>',
+  '',
+  '  <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-8 space-y-6">',
+  '    <div class="bg-white p-6 sm:p-8 rounded-xl border border-slate-200 shadow-sm">',
+  '      <h2 class="text-lg font-bold text-slate-900 mb-6">📖 Configure MCQ Generator</h2>',
+  '      <div class="grid grid-cols-1 md:grid-cols-12 gap-5 mb-6">',
+  '        <div class="md:col-span-6">',
+  '          <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Subject / Topic</label>',
+  '          <input type="text" id="topicInput" value="Operating Systems" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-md focus:ring-2 focus:ring-pakgreen outline-none text-sm font-medium" />',
+  '        </div>',
+  '        <div class="md:col-span-3">',
+  '          <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Difficulty</label>',
+  '          <select id="diffInput" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-md text-sm font-medium">',
+  '            <option value="Easy">Easy</option>',
+  '            <option value="Medium" selected>Medium</option>',
+  '            <option value="Hard">Hard</option>',
+  '          </select>',
+  '        </div>',
+  '        <div class="md:col-span-3">',
+  '          <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Questions</label>',
+  '          <input type="number" id="numInput" value="5" min="1" max="20" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-md text-sm font-medium" />',
+  '        </div>',
+  '      </div>',
+  '      <button onclick="generateQuiz()" id="btnGenerate" class="w-full py-3 bg-pakgreen hover:bg-pakdark text-white font-bold rounded-md shadow-sm transition-colors">✨ Generate Quiz with Gemini AI</button>',
+  '      <div id="errorBox" class="hidden mt-4 p-4 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-sm"></div>',
+  '    </div>',
+  '',
+  '    <div id="loadingBox" class="hidden bg-white p-12 rounded-xl border border-slate-200 shadow-sm text-center space-y-4">',
+  '      <div class="inline-block w-10 h-10 border-4 border-pakgreen border-t-transparent rounded-full animate-spin"></div>',
+  '      <p class="text-base font-semibold text-slate-800">Generating Pakistani University standard MCQs...</p>',
+  '    </div>',
+  '',
+  '    <div id="quizContainer" class="hidden space-y-6">',
+  '      <div class="flex items-center justify-between pb-3 border-b border-slate-200">',
+  '        <h2 class="text-base font-bold text-slate-800 uppercase tracking-tight">Quiz: <span id="displayTopic" class="text-pakgreen"></span></h2>',
+  '        <button onclick="resetQuiz()" class="px-3 py-1 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-md text-xs font-semibold">🔄 New Quiz</button>',
+  '      </div>',
+  '      <div id="scoreBox" class="hidden bg-white p-6 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">',
+  '        <div class="flex items-center gap-3">',
+  '          <div id="scoreBadge" class="w-12 h-12 rounded-lg bg-pakgreen text-white flex items-center justify-center font-bold text-lg">0/0</div>',
+  '          <div><h3 class="font-bold text-slate-900">Quiz Completed!</h3><p class="text-xs text-slate-500">Auto-graded with Gemini explanations</p></div>',
+  '        </div>',
+  '        <span id="scorePercent" class="text-2xl font-black text-pakgreen">0%</span>',
+  '      </div>',
+  '      <div id="questionsList" class="space-y-6"></div>',
+  '      <div id="submitBar" class="pt-2 flex justify-end">',
+  '        <button onclick="submitQuiz()" class="px-6 py-2.5 bg-slate-900 text-white font-semibold rounded-md shadow-sm hover:bg-slate-800 text-sm">🏆 Check Answers & Grade</button>',
+  '      </div>',
+  '    </div>',
+  '  </main>',
+  '',
+  '  <script>',
+  '    let currentQuizData = []; let userAnswers = {}; let isSubmitted = false;',
+  '    async function generateQuiz() {',
+  '      const topic = document.getElementById("topicInput").value.trim();',
+  '      const difficulty = document.getElementById("diffInput").value;',
+  '      const num_questions = parseInt(document.getElementById("numInput").value) || 5;',
+  '      if (!topic) return alert("Please enter a topic");',
+  '      document.getElementById("quizContainer").classList.add("hidden");',
+  '      document.getElementById("loadingBox").classList.remove("hidden");',
+  '      try {',
+  '        const res = await fetch("/api/generate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ topic, difficulty, num_questions }) });',
+  '        const result = await res.json();',
+  '        if (!res.ok || !result.success) throw new Error(result.detail || "Failed to generate");',
+  '        currentQuizData = result.data; userAnswers = {}; isSubmitted = false;',
+  '        renderQuiz(topic, difficulty);',
+  '      } catch (err) { alert(err.message); }',
+  '      finally { document.getElementById("loadingBox").classList.add("hidden"); }',
+  '    }',
+  '    function renderQuiz(topic, difficulty) {',
+  '      document.getElementById("displayTopic").innerText = topic;',
+  '      const listEl = document.getElementById("questionsList"); listEl.innerHTML = "";',
+  '      currentQuizData.forEach((q, qIdx) => {',
+  '        let optionsHtml = q.options.map((opt, oIdx) => `<button onclick="selectOption(${qIdx}, \\"${opt.replace(/\"/g, "&quot;")}\\")" id="btn-q${qIdx}-o${oIdx}" class="w-full text-left p-4 rounded-lg border border-slate-200 hover:border-pakgreen hover:bg-green-50 text-sm font-medium transition-all">${opt}</button>`).join("");',
+  '        listEl.innerHTML += `<div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 space-y-4"><p class="font-bold">Q${qIdx+1}. ${q.question}</p><div class="grid gap-2">${optionsHtml}</div><div id="expl-q${qIdx}" class="hidden p-4 bg-green-50 border-l-4 border-pakgreen text-xs text-slate-700">💡 <b>Answer:</b> ${q.answer}<br/>${q.explanation||""}</div></div>`;',
+  '      });',
+  '      document.getElementById("quizContainer").classList.remove("hidden");',
+  '    }',
+  '    function selectOption(qIdx, opt) {',
+  '      if (isSubmitted) return; userAnswers[qIdx] = opt;',
+  '      currentQuizData[qIdx].options.forEach((o, oIdx) => {',
+  '        const btn = document.getElementById(`btn-q${qIdx}-o${oIdx}`);',
+  '        btn.className = o === opt ? "w-full text-left p-4 rounded-lg border-2 border-pakgreen bg-green-50 font-bold text-sm" : "w-full text-left p-4 rounded-lg border border-slate-200 hover:border-pakgreen hover:bg-green-50 text-sm font-medium";',
+  '      });',
+  '    }',
+  '    function submitQuiz() {',
+  '      if (isSubmitted) return; isSubmitted = true; let score = 0;',
+  '      currentQuizData.forEach((q, qIdx) => {',
+  '        if (userAnswers[qIdx] === q.answer) score++;',
+  '        document.getElementById(`expl-q${qIdx}`).classList.remove("hidden");',
+  '      });',
+  '      document.getElementById("scoreBadge").innerText = `${score}/${currentQuizData.length}`;',
+  '      document.getElementById("scorePercent").innerText = `${Math.round((score/currentQuizData.length)*100)}%`;',
+  '      document.getElementById("scoreBox").classList.remove("hidden");',
+  '    }',
+  '    function resetQuiz() { document.getElementById("quizContainer").classList.add("hidden"); document.getElementById("scoreBox").classList.add("hidden"); }',
+  '  </script>',
+  '</body>',
+  '</html>'
+].join('\n');
+
+const MAIN_PY_CONTENT = [
   'import os',
-  'import json',
-  'import re',
-  'from dotenv import load_dotenv',
+  'import uvicorn',
+  'from fastapi.responses import FileResponse',
+  'from api.index import app',
   '',
-  'load_dotenv()',
+  '@app.get("/")',
+  'def serve_home():',
+  '    html_path = os.path.join(os.path.dirname(__file__), "static", "index.html")',
+  '    if os.path.exists(html_path):',
+  '        return FileResponse(html_path)',
+  '    return {"status": "ok", "message": "QuizGen AI Pakistan Server Running. Place index.html in /static/"}',
   '',
-  'st.set_page_config(page_title="QuizGen AI Pakistan", page_icon="🇵🇰", layout="wide")',
-  '',
-  'st.markdown("<h1 style=\'color: #006600; text-align: center;\'>🇵🇰 QuizGen AI Pakistan</h1>", unsafe_allow_html=True)',
-  'st.markdown("<p style=\'text-align: center; color: #4A5568;\'>AI-Powered MCQ Generator for Pakistani University Students</p>", unsafe_allow_html=True)',
-  '',
-  'def clean_and_parse_json(raw_text):',
-  '    cleaned = raw_text.strip()',
-  '    if cleaned.startswith("```"):',
-  '        cleaned = re.sub(r"^```(?:json)?\\n?", "", cleaned, flags=re.IGNORECASE)',
-  '        cleaned = re.sub(r"\\n?```$", "", cleaned)',
-  '    return json.loads(cleaned.strip())',
-  '',
-  'if "quiz_data" not in st.session_state:',
-  '    st.session_state.quiz_data = None',
-  'if "user_answers" not in st.session_state:',
-  '    st.session_state.user_answers = {}',
-  'if "quiz_submitted" not in st.session_state:',
-  '    st.session_state.quiz_submitted = False',
-  '',
-  'with st.sidebar:',
-  '    st.title("About QuizGen AI")',
-  '    st.info("MCQ Generator for Pakistani University Students (HEC/NUST/FAST/LUMS/PU/UET).")',
-  '    api_key = os.environ.get("GEMINI_API_KEY", "")',
-  '    if not api_key:',
-  '        api_key = st.text_input("Enter Gemini API Key", type="password")',
-  '        if api_key:',
-  '            genai.configure(api_key=api_key)',
-  '    else:',
-  '        genai.configure(api_key=api_key)',
-  '        st.success("✓ Gemini API Key Loaded")',
-  '',
-  'col1, col2, col3 = st.columns([2, 1, 1])',
-  'with col1:',
-  '    topic = st.text_input("Subject/Topic", value="Operating Systems")',
-  'with col2:',
-  '    difficulty = st.selectbox("Difficulty: Easy, Medium, Hard", ["Easy", "Medium", "Hard"], index=1)',
-  'with col3:',
-  '    num_questions = st.number_input("Number of Questions", min_value=1, max_value=20, value=5)',
-  '',
-  'if st.button("Generate Quiz"):',
-  '    if not topic.strip():',
-  '        st.warning("Please enter a subject or topic.")',
-  '    else:',
-  '        current_api_key = os.environ.get("GEMINI_API_KEY", "") or api_key',
-  '        if not current_api_key:',
-  '            st.error("Missing Gemini API Key.")',
-  '        else:',
-  '            with st.spinner(f"Generating {num_questions} {difficulty} MCQs on {topic}..."):',
-  '                try:',
-  '                    model = genai.GenerativeModel("gemini-1.5-flash")',
-  '                    prompt = f"Generate {num_questions} MCQs on topic {topic} at {difficulty} level for Pakistani university students. Return in JSON format: [{{\\"question\\": \\"...\\", \\"options\\": [\\"a\\", \\"b\\", \\"c\\", \\"d\\"], \\"answer\\": \\"...\\", \\"explanation\\": \\"...\\"}}] "',
-  '                    response = model.generate_content(',
-  '                        prompt,',
-  '                        generation_config=genai.GenerationConfig(response_mime_type="application/json")',
-  '                    )',
-  '                    quiz_json = clean_and_parse_json(response.text)',
-  '                    st.session_state.quiz_data = quiz_json',
-  '                    st.session_state.user_answers = {}',
-  '                    st.session_state.quiz_submitted = False',
-  '                    st.success("Quiz generated!")',
-  '                except Exception as e:',
-  '                    st.error(f"Error: {str(e)}")',
-  '',
-  'if st.session_state.quiz_data:',
-  '    st.subheader(f"Quiz: {topic}")',
-  '    quiz = st.session_state.quiz_data',
-  '    for idx, item in enumerate(quiz):',
-  '        st.markdown(f"#### Q{idx + 1}. {item.get(\'question\')}")',
-  '        options = item.get("options", [])',
-  '        user_choice = st.radio(f"Select answer for Q{idx + 1}:", options=options, key=f"q_{idx}")',
-  '        if user_choice and not st.session_state.quiz_submitted:',
-  '            st.session_state.user_answers[idx] = user_choice',
-  '            ',
-  '        if st.session_state.quiz_submitted:',
-  '            correct_answer = item.get("answer")',
-  '            user_selected = st.session_state.user_answers.get(idx)',
-  '            explanation = item.get("explanation", "")',
-  '            if user_selected == correct_answer:',
-  '                st.success(f"Correct! Your answer: {user_selected}")',
-  '            else:',
-  '                st.error(f"Incorrect. Correct answer: {correct_answer}")',
-  '            st.info(f"Explanation: {explanation}")',
-  '',
-  '    if not st.session_state.quiz_submitted:',
-  '        if st.button("Check Answers"):',
-  '            st.session_state.quiz_submitted = True',
-  '            st.rerun()'
+  'if __name__ == "__main__":',
+  '    print("🇵🇰 Starting QuizGen AI Pakistan (HTML + Python Serverless Architecture)...")',
+  '    print("🌐 Open http://localhost:8000 in your web browser!")',
+  '    uvicorn.run("main:app", host="0.0.0.0", port=8000, reload=True)'
 ].join('\n');
 
 const API_INDEX_PY_CONTENT = [
@@ -159,12 +204,11 @@ const API_INDEX_PY_CONTENT = [
   '        raise HTTPException(status_code=500, detail=str(e))'
 ].join('\n');
 
-const REQUIREMENTS_TXT = `streamlit==1.38.0
-google-generativeai==0.8.3
-python-dotenv==1.0.1
-fastapi==0.115.0
+const REQUIREMENTS_TXT = `fastapi==0.115.0
 uvicorn==0.30.6
-pydantic==2.9.2`;
+pydantic==2.9.2
+google-generativeai==0.8.3
+python-dotenv==1.0.1`;
 
 const VERCEL_JSON = `{
   "build": {
@@ -179,58 +223,74 @@ const VERCEL_JSON = `{
     },
     {
       "source": "/(.*)",
-      "destination": "/index.html"
+      "destination": "/static/index.html"
     }
   ]
 }`;
 
-const README_MD = `# 🇵🇰 QuizGen AI Pakistan
+const README_MD = `# 🇵🇰 QuizGen AI Pakistan (Pure HTML + Python Serverless Architecture)
 
-An AI-powered web application that generates customized Multiple Choice Questions (MCQs) for Pakistani university students using Google Gemini AI and Streamlit.
+An AI-powered web application that generates customized Multiple Choice Questions (MCQs) for Pakistani university students using Google Gemini AI, pure HTML5/Tailwind CSS, and Python FastAPI Serverless backend.
 
 ## 📌 Problem Statement
 Pakistani university students preparing for midterms, terminal exams, entry tests (such as NUST NET, FAST NUCES, ECAT, MDCAT), and competitive exams (CSS, PMS) often lack targeted practice MCQs with explanations tailored to local university syllabi.
 
-## 🛠️ Tech Stack
-- Python 3.10 + Streamlit + FastAPI
-- Google Generative AI (Gemini)
-- Vercel Serverless & Streamlit Cloud
+## 🛠️ Tech Stack (Zero Streamlit Dependency)
+- **Frontend**: Pure HTML5, Tailwind CSS via CDN, Vanilla JavaScript (\`/static/index.html\`)
+- **Backend API**: Python 3.10 + FastAPI (\`/api/index.py\`)
+- **AI Engine**: Google Generative AI (Gemini 1.5 Flash)
+- **Hosting**: 100% Native Vercel Edge & Serverless Functions
 
-## 🌐 Deployment Guide (Vercel & Streamlit Cloud)
+## 🌐 How to Deploy on Vercel (1-Click Ready)
+Because we have removed Streamlit and converted the frontend to pure HTML/CSS/JS with a stateless Python Serverless API, this repository is **100% natively compatible with Vercel**:
 
-### 💡 Important Fact: Vercel & React
-**Vercel natively supports React!** (In fact, Vercel is the creator of Next.js and the industry leader for hosting React and Vite web applications). When you deploy this repository to Vercel, it hosts the interactive React front-end automatically on its global Edge Network.
+1. **Push Code to GitHub**:
+   \`\`\`bash
+   git init
+   git add .
+   git commit -m "Initial commit: Pure HTML + Python Serverless"
+   git branch -M main
+   git remote add origin https://github.com/your-username/quizgen-ai-pakistan.git
+   git push -u origin main
+   \`\`\`
+2. **Import into Vercel**:
+   - Go to [Vercel Dashboard](https://vercel.com/new) and import your GitHub repository.
+   - Vercel will automatically detect \`vercel.json\`, serving \`/static/index.html\` at root and \`/api/index.py\` as a Python serverless function!
+3. **Set Environment Variable on Vercel**:
+   - In Vercel Project Settings -> **Environment Variables**:
+     - Key: \`GEMINI_API_KEY\` | Value: \`your_google_gemini_api_key\`
+4. **Deploy**: Click **Deploy**. Your app will be live globally within 30 seconds!
 
 ---
 
-### Option A: Deploy on Vercel (React Frontend + Python Serverless API)
-This codebase is pre-configured with \`vercel.json\` and \`/api/index.py\` (FastAPI + Gemini AI) for 100% Vercel compatibility:
-1. Push code to GitHub and import the repository on [Vercel Dashboard](https://vercel.com/new).
-2. Vercel will automatically build the React web app and configure the Python serverless runtime for \`/api/index.py\`.
-3. In Vercel Project Settings -> **Environment Variables**, set:
-   - Key: \`GEMINI_API_KEY\` | Value: \`your_google_gemini_api_key\`
-4. Click **Deploy**!
-
----
-
-### Option B: Deploy Streamlit (\`app.py\`) on Streamlit Community Cloud
-Because Streamlit (\`app.py\`) relies on persistent WebSocket connections (which can time out on stateless serverless platforms like Vercel), the official zero-configuration hosting platform for pure Streamlit UI scripts is **Streamlit Community Cloud**:
-1. Go to [share.streamlit.io](https://share.streamlit.io/) and select your GitHub repository.
-2. Set Main file path to \`app.py\`.
-3. In **Advanced Settings -> Secrets**, add: \`GEMINI_API_KEY = "your_key"\`.
-4. Click **Deploy**!
+## 💻 How to Run Locally on Your Laptop
+1. Install Python 3.10+:
+   \`\`\`bash
+   pip install -r requirements.txt
+   \`\`\`
+2. Set your Gemini API key:
+   \`\`\`bash
+   export GEMINI_API_KEY="your_api_key_here" # On Windows PowerShell: $env:GEMINI_API_KEY="your_key"
+   \`\`\`
+3. Run the local launcher:
+   \`\`\`bash
+   python main.py
+   \`\`\`
+4. Open your web browser at \`http://localhost:8000\`!
 `;
 
 export function CodeViewer() {
-  const [activeTab, setActiveTab] = useState<'app.py' | 'api/index.py' | 'requirements.txt' | 'vercel.json' | 'README.md'>('app.py');
+  const [activeTab, setActiveTab] = useState<'static/index.html' | 'api/index.py' | 'main.py' | 'requirements.txt' | 'vercel.json' | 'README.md'>('static/index.html');
   const [copied, setCopied] = useState(false);
 
   const getFileContent = () => {
     switch (activeTab) {
-      case 'app.py':
-        return APP_PY_CONTENT;
+      case 'static/index.html':
+        return STATIC_INDEX_HTML_CONTENT;
       case 'api/index.py':
         return API_INDEX_PY_CONTENT;
+      case 'main.py':
+        return MAIN_PY_CONTENT;
       case 'requirements.txt':
         return REQUIREMENTS_TXT;
       case 'vercel.json':
@@ -253,7 +313,7 @@ export function CodeViewer() {
     const element = document.createElement("a");
     const file = new Blob([getFileContent()], { type: 'text/plain' });
     element.href = URL.createObjectURL(file);
-    element.download = activeTab;
+    element.download = activeTab.replace('/', '_');
     document.body.appendChild(element);
     element.click();
     document.body.removeChild(element);
@@ -264,13 +324,13 @@ export function CodeViewer() {
       {/* Vercel & Streamlit Architecture Clarification Banner */}
       <div className="bg-green-50 border border-green-200 rounded-xl p-4 text-xs sm:text-sm text-slate-700 leading-relaxed space-y-2">
         <div className="font-bold text-[#006633] flex items-center gap-1.5 text-sm">
-          <span>⚡ Vercel Compatibility & Architecture Guide</span>
+          <span>⚡ Pure HTML + Python Serverless Architecture (100% Vercel Native)</span>
         </div>
         <p>
-          <strong>Did you know?</strong> Vercel natively supports React & Next.js! When you deploy this project to Vercel, it automatically builds and serves the interactive React web app on its global Edge CDN with zero configuration.
+          <strong>Streamlit has been completely removed!</strong> As requested, we have converted the UI to a lightweight, responsive <strong>pure HTML5 + Tailwind CSS + Vanilla JavaScript</strong> application (<code className="bg-white px-1.5 py-0.5 rounded border border-green-300 font-mono text-green-800 font-bold">static/index.html</code>) powered by a stateless Python FastAPI serverless endpoint (<code className="bg-white px-1.5 py-0.5 rounded border border-green-300 font-mono text-green-800 font-bold">api/index.py</code>).
         </p>
         <p>
-          For Python serverless compatibility, Vercel requires stateless HTTP endpoints. We have generated <code className="bg-white px-1.5 py-0.5 rounded border border-green-300 font-mono text-green-800 font-bold">api/index.py</code> (FastAPI) specifically for Vercel Serverless. For standalone Streamlit WebSocket UI scripts (<code className="bg-white px-1.5 py-0.5 rounded border border-green-300 font-mono text-green-800 font-bold">app.py</code>), we recommend deploying to <strong>Streamlit Community Cloud</strong> or Hugging Face Spaces.
+          This architecture is <strong>100% natively compatible with Vercel</strong> with zero timeouts, instant cold starts, and zero WebSocket dependencies! You can also run it locally on your machine anytime using <code className="bg-white px-1.5 py-0.5 rounded border border-green-300 font-mono text-green-800 font-bold">python main.py</code>.
         </p>
       </div>
 
@@ -278,7 +338,7 @@ export function CodeViewer() {
         {/* File Tab Bar */}
         <div className="flex flex-wrap items-center justify-between bg-slate-950 px-4 py-2.5 border-b border-slate-800">
           <div className="flex items-center space-x-1 overflow-x-auto">
-            {(['app.py', 'api/index.py', 'requirements.txt', 'vercel.json', 'README.md'] as const).map((fileName) => (
+            {(['static/index.html', 'api/index.py', 'main.py', 'requirements.txt', 'vercel.json', 'README.md'] as const).map((fileName) => (
               <button
                 key={fileName}
                 id={`tab-file-${fileName.replace('.', '-').replace('/', '-')}`}
@@ -333,7 +393,7 @@ export function CodeViewer() {
       </div>
 
       <div className="bg-slate-950 px-4 py-2 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
-        <span>Vercel Deploy Ready: Python 3.10 + Streamlit + Gemini API</span>
+        <span>Vercel Deploy Ready: Pure HTML5 + Python FastAPI Serverless + Gemini AI</span>
         <span className="text-green-400 flex items-center gap-1 font-medium">
           <ExternalLink className="w-3 h-3" /> Ready for Vercel
         </span>

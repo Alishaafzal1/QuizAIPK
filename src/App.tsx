@@ -158,7 +158,7 @@ export default function App() {
               }`}
             >
               <Code2 className="w-3.5 h-3.5" />
-              <span>Code Files (5)</span>
+              <span>Code Files (6)</span>
             </button>
           </div>
         </div>
@@ -175,13 +175,14 @@ export default function App() {
                   Generated Codebase Files & Vercel Config
                 </h2>
                 <span className="text-xs font-mono bg-green-100 text-[#006633] px-2.5 py-1 rounded-md font-semibold border border-green-200">
-                  5 Complete Files
+                  6 Complete Files
                 </span>
               </div>
               <p className="text-sm text-slate-600 mb-4">
-                Below are the complete files generated for <strong>QuizGen AI Pakistan</strong> including{' '}
-                <code className="text-[#006633] bg-green-50 px-1 py-0.5 rounded font-mono">app.py</code> (Streamlit),{' '}
+                Below are the complete, zero-Streamlit files generated for <strong>QuizGen AI Pakistan</strong> including{' '}
+                <code className="text-[#006633] bg-green-50 px-1 py-0.5 rounded font-mono">static/index.html</code> (Pure HTML5/Tailwind UI),{' '}
                 <code className="text-[#006633] bg-green-50 px-1 py-0.5 rounded font-mono">api/index.py</code> (FastAPI Serverless),{' '}
+                <code className="text-[#006633] bg-green-50 px-1 py-0.5 rounded font-mono">main.py</code> (Local Server),{' '}
                 <code className="text-[#006633] bg-green-50 px-1 py-0.5 rounded font-mono">requirements.txt</code>,{' '}
                 <code className="text-[#006633] bg-green-50 px-1 py-0.5 rounded font-mono">vercel.json</code>, and{' '}
                 <code className="text-[#006633] bg-green-50 px-1 py-0.5 rounded font-mono">README.md</code>. You can inspect, copy, or download any file directly.

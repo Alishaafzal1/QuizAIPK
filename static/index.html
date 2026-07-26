@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-[#F3F4F6]">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🇵🇰 QuizGen AI Pakistan - HEC & University MCQ Generator</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            pakgreen: '#006633',
+            pakdark: '#004d26',
+          }
+        }
+      }
+    }
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col text-slate-800 select-none">
+
+  <!-- Header -->
+  <header class="h-16 flex items-center justify-between px-4 sm:px-8 bg-white border-b border-slate-200 shrink-0 shadow-sm sticky top-0 z-10">
+    <div class="flex items-center space-x-3">
+      <div class="w-8 h-8 bg-pakgreen rounded-lg flex items-center justify-center text-white font-bold text-xs shadow-sm">
+        🇵🇰
+      </div>
+      <div>
+        <h1 class="text-lg sm:text-xl font-bold tracking-tight text-slate-900 flex items-center gap-1.5">
+          QuizGen <span class="text-pakgreen">AI</span> Pakistan
+        </h1>
+      </div>
+    </div>
+    <div class="flex items-center space-x-3">
+      <span class="text-xs font-medium px-3 py-1 bg-green-100 text-pakgreen rounded-full border border-green-200 flex items-center gap-1.5">
+        <span class="w-2 h-2 rounded-full bg-pakgreen animate-pulse"></span>
+        Gemini 1.5 Flash Connected
+      </span>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-8 space-y-6">
+
+    <!-- Presets Box -->
+    <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-xs font-semibold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
+          <span>🎓 Pakistani University Topic Presets</span>
+        </h2>
+        <span class="text-xs text-slate-400">Click to auto-fill topic & level</span>
+      </div>
+      <div class="flex items-center gap-2 overflow-x-auto pb-1">
+        <button onclick="applyPreset('FAST NUCES', 'Data Structures & Algorithms', 'Hard')" class="flex-shrink-0 flex items-center gap-2 bg-slate-50 hover:bg-green-50 border border-slate-200 hover:border-pakgreen px-3 py-2 rounded-lg text-left transition-all group">
+          <span class="text-[10px] font-bold uppercase tracking-wider bg-green-100 text-pakgreen px-1.5 py-0.5 rounded">FAST</span>
+          <span class="text-xs font-medium text-slate-700 group-hover:text-pakgreen">Data Structures & Algorithms</span>
+        </button>
+        <button onclick="applyPreset('NUST NET', 'FSc Physics - Electromagnetism', 'Hard')" class="flex-shrink-0 flex items-center gap-2 bg-slate-50 hover:bg-green-50 border border-slate-200 hover:border-pakgreen px-3 py-2 rounded-lg text-left transition-all group">
+          <span class="text-[10px] font-bold uppercase tracking-wider bg-green-100 text-pakgreen px-1.5 py-0.5 rounded">NUST</span>
+          <span class="text-xs font-medium text-slate-700 group-hover:text-pakgreen">FSc Physics - Electromagnetism</span>
+        </button>
+        <button onclick="applyPreset('LUMS SBASSE', 'Discrete Mathematics & Logic', 'Medium')" class="flex-shrink-0 flex items-center gap-2 bg-slate-50 hover:bg-green-50 border border-slate-200 hover:border-pakgreen px-3 py-2 rounded-lg text-left transition-all group">
+          <span class="text-[10px] font-bold uppercase tracking-wider bg-green-100 text-pakgreen px-1.5 py-0.5 rounded">LUMS</span>
+          <span class="text-xs font-medium text-slate-700 group-hover:text-pakgreen">Discrete Mathematics & Logic</span>
+        </button>
+        <button onclick="applyPreset('PU Punjab Univ', 'Pakistan Studies - 1947 Partition', 'Easy')" class="flex-shrink-0 flex items-center gap-2 bg-slate-50 hover:bg-green-50 border border-slate-200 hover:border-pakgreen px-3 py-2 rounded-lg text-left transition-all group">
+          <span class="text-[10px] font-bold uppercase tracking-wider bg-green-100 text-pakgreen px-1.5 py-0.5 rounded">PU</span>
+          <span class="text-xs font-medium text-slate-700 group-hover:text-pakgreen">Pakistan Studies - 1947 Partition</span>
+        </button>
+        <button onclick="applyPreset('UET ECAT', 'FSc Mathematics - Calculus & Calculus', 'Hard')" class="flex-shrink-0 flex items-center gap-2 bg-slate-50 hover:bg-green-50 border border-slate-200 hover:border-pakgreen px-3 py-2 rounded-lg text-left transition-all group">
+          <span class="text-[10px] font-bold uppercase tracking-wider bg-green-100 text-pakgreen px-1.5 py-0.5 rounded">UET</span>
+          <span class="text-xs font-medium text-slate-700 group-hover:text-pakgreen">FSc Mathematics - Calculus</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Configuration Form -->
+    <div class="bg-white p-6 sm:p-8 rounded-xl border border-slate-200 shadow-sm">
+      <h2 class="text-lg font-bold text-slate-900 mb-6 flex items-center gap-2">
+        <span>📖 Configure MCQ Generator</span>
+      </h2>
+
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-5 mb-6">
+        <div class="md:col-span-6">
+          <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Subject / Topic</label>
+          <input type="text" id="topicInput" value="Operating Systems" placeholder="e.g. Operating Systems, Pakistan History" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-md focus:ring-2 focus:ring-pakgreen outline-none text-sm font-medium transition-all" />
+        </div>
+        <div class="md:col-span-3">
+          <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Difficulty Level</label>
+          <select id="diffInput" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-md focus:ring-2 focus:ring-pakgreen outline-none text-sm font-medium transition-all">
+            <option value="Easy">Easy</option>
+            <option value="Medium" selected>Medium</option>
+            <option value="Hard">Hard</option>
+          </select>
+        </div>
+        <div class="md:col-span-3">
+          <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Number of Questions</label>
+          <input type="number" id="numInput" value="5" min="1" max="20" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-md text-sm font-medium focus:ring-2 focus:ring-pakgreen outline-none transition-all" />
+        </div>
+      </div>
+
+      <button id="btnGenerate" onclick="generateQuiz()" class="w-full py-3 bg-pakgreen hover:bg-pakdark text-white font-bold rounded-md shadow-sm transition-colors flex items-center justify-center space-x-2 cursor-pointer">
+        <span>✨ Generate Quiz with Gemini AI</span>
+      </button>
+
+      <div id="errorBox" class="hidden mt-4 p-4 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-sm flex items-center gap-3">
+        <span id="errorText"></span>
+      </div>
+    </div>
+
+    <!-- Loading Spinner -->
+    <div id="loadingBox" class="hidden bg-white p-12 rounded-xl border border-slate-200 shadow-sm text-center space-y-4">
+      <div class="inline-block w-10 h-10 border-4 border-pakgreen border-t-transparent rounded-full animate-spin"></div>
+      <p class="text-base font-semibold text-slate-800">Generating Pakistani University standard MCQs...</p>
+      <p class="text-xs text-slate-500">Google Gemini 1.5 Flash is analyzing HEC syllabus guidelines</p>
+    </div>
+
+    <!-- Quiz Display Area -->
+    <div id="quizContainer" class="hidden space-y-6">
+      
+      <!-- Header Bar -->
+      <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+        <h2 class="text-base font-bold text-slate-800 uppercase tracking-tight flex items-center gap-2">
+          <span>Current Quiz: <span id="displayTopic" class="text-pakgreen"></span></span>
+          <span id="displayDiff" class="text-xs font-normal text-pakgreen bg-green-100 px-2.5 py-0.5 rounded-full border border-green-200"></span>
+        </h2>
+        <div class="flex items-center gap-3">
+          <span id="displayCount" class="text-xs font-medium text-slate-500"></span>
+          <button onclick="resetQuiz()" class="px-3 py-1 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-md text-xs font-semibold transition-colors">
+            🔄 New Quiz
+          </button>
+        </div>
+      </div>
+
+      <!-- Score Box (Hidden initially) -->
+      <div id="scoreBox" class="hidden bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+          <div class="flex items-center gap-3">
+            <div id="scoreBadge" class="w-12 h-12 rounded-lg bg-pakgreen text-white flex items-center justify-center font-bold text-lg">
+              0/0
+            </div>
+            <div>
+              <h3 class="font-bold text-slate-900 text-base">Quiz Completed!</h3>
+              <p class="text-xs text-slate-500">Auto-graded with concept explanations</p>
+            </div>
+          </div>
+          <div class="text-right">
+            <span id="scorePercent" class="text-2xl font-black text-pakgreen">0%</span>
+            <div id="scoreGrade" class="text-xs font-semibold text-slate-600"></div>
+          </div>
+        </div>
+        <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+          <div id="scoreBar" class="bg-pakgreen h-full transition-all duration-500" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Questions List -->
+      <div id="questionsList" class="space-y-6"></div>
+
+      <!-- Submit Action -->
+      <div id="submitBar" class="pt-2 flex items-center justify-between">
+        <span id="answeredStatus" class="text-xs text-slate-500 font-medium">Answered 0 of 0 questions</span>
+        <button onclick="submitQuiz()" class="px-6 py-2.5 bg-slate-900 text-white font-semibold rounded-md shadow-sm hover:bg-slate-800 transition-colors text-sm cursor-pointer flex items-center gap-2">
+          <span>🏆 Check Answers & Grade</span>
+        </button>
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="h-12 bg-white border-t border-slate-200 flex items-center justify-between px-4 sm:px-8 text-xs font-medium text-slate-400 mt-auto">
+    <div>Designed for Vercel Serverless (HTML + Python)</div>
+    <div class="hidden sm:block">QuizGen AI Pakistan • Powered by Gemini AI</div>
+    <div>v2.0.0-HTML-Python</div>
+  </footer>
+
+  <!-- JavaScript Logic -->
+  <script>
+    let currentQuizData = [];
+    let userAnswers = {};
+    let isSubmitted = false;
+
+    function applyPreset(uni, subject, diff) {
+      document.getElementById('topicInput').value = subject;
+      document.getElementById('diffInput').value = diff;
+      generateQuiz();
+    }
+
+    async function generateQuiz() {
+      const topic = document.getElementById('topicInput').value.trim();
+      const difficulty = document.getElementById('diffInput').value;
+      const num_questions = parseInt(document.getElementById('numInput').value) || 5;
+
+      if (!topic) {
+        showError("Please enter a subject or topic.");
+        return;
+      }
+
+      showError(null);
+      document.getElementById('quizContainer').classList.add('hidden');
+      document.getElementById('scoreBox').classList.add('hidden');
+      document.getElementById('loadingBox').classList.remove('hidden');
+      document.getElementById('btnGenerate').disabled = true;
+      document.getElementById('btnGenerate').innerText = "⏳ Generating...";
+
+      try {
+        const res = await fetch('/api/generate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ topic, difficulty, num_questions })
+        });
+        const result = await res.json();
+        
+        if (!res.ok || !result.success) {
+          throw new Error(result.detail || result.message || "Failed to generate quiz from Vercel Serverless API.");
+        }
+
+        currentQuizData = result.data;
+        userAnswers = {};
+        isSubmitted = false;
+        renderQuiz(topic, difficulty);
+      } catch (err) {
+        showError(err.message);
+      } finally {
+        document.getElementById('loadingBox').classList.add('hidden');
+        document.getElementById('btnGenerate').disabled = false;
+        document.getElementById('btnGenerate').innerHTML = "<span>✨ Generate Quiz with Gemini AI</span>";
+      }
+    }
+
+    function renderQuiz(topic, difficulty) {
+      document.getElementById('displayTopic').innerText = topic;
+      document.getElementById('displayDiff').innerText = `${difficulty} Level`;
+      document.getElementById('displayCount').innerText = `${currentQuizData.length} Questions`;
+      document.getElementById('submitBar').classList.remove('hidden');
+      updateAnsweredStatus();
+
+      const listEl = document.getElementById('questionsList');
+      listEl.innerHTML = "";
+
+      currentQuizData.forEach((q, qIdx) => {
+        const card = document.createElement('div');
+        card.className = "bg-white rounded-xl shadow-sm border border-slate-200 p-6 sm:p-8 space-y-6";
+        card.id = `qcard-${qIdx}`;
+
+        let optionsHtml = q.options.map((opt, oIdx) => {
+          return `
+            <button onclick="selectOption(${qIdx}, '${opt.replace(/'/g, "\\'")}')" id="btn-q${qIdx}-o${oIdx}" class="w-full text-left p-4 rounded-lg border border-slate-200 hover:border-pakgreen hover:bg-green-50 text-sm font-medium transition-all flex items-center group option-btn-q${qIdx}">
+              <div class="w-4 h-4 rounded-full border-2 border-slate-300 mr-3 flex-shrink-0 flex items-center justify-center indicator-q${qIdx}"></div>
+              <span class="flex-1">${opt}</span>
+            </button>
+          `;
+        }).join('');
+
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex items-start space-x-3">
+              <span class="flex shrink-0 items-center justify-center w-6 h-6 rounded-full bg-pakgreen text-white text-[10px] font-bold mt-0.5">
+                ${qIdx + 1 < 10 ? '0' + (qIdx + 1) : qIdx + 1}
+              </span>
+              <p class="text-base sm:text-lg font-semibold text-slate-900 leading-snug">${q.question}</p>
+            </div>
+            <div id="badge-q${qIdx}"></div>
+          </div>
+          <div class="grid grid-cols-1 gap-3 sm:pl-9">${optionsHtml}</div>
+          <div id="expl-q${qIdx}" class="hidden mt-4 p-4 bg-green-50 border-l-4 border-pakgreen rounded-r-lg space-y-1">
+            <div class="flex items-center space-x-2 text-pakgreen font-bold text-sm">
+              <span>💡 Correct Answer: ${q.answer}</span>
+            </div>
+            <p class="text-xs text-slate-700 leading-relaxed sm:pl-6">${q.explanation || ''}</p>
+          </div>
+        `;
+        listEl.appendChild(card);
+      });
+
+      document.getElementById('quizContainer').classList.remove('hidden');
+    }
+
+    function selectOption(qIdx, opt) {
+      if (isSubmitted) return;
+      userAnswers[qIdx] = opt;
+      updateAnsweredStatus();
+
+      // Update styling
+      const q = currentQuizData[qIdx];
+      q.options.forEach((o, oIdx) => {
+        const btn = document.getElementById(`btn-q${qIdx}-o${oIdx}`);
+        const indicator = btn.querySelector('.indicator-' + qIdx);
+        if (o === opt) {
+          btn.className = "w-full text-left p-4 rounded-lg border-2 border-pakgreen bg-green-50 text-slate-900 font-semibold text-sm transition-all flex items-center option-btn-q" + qIdx;
+          indicator.className = "w-4 h-4 rounded-full border-2 border-pakgreen bg-pakgreen mr-3 flex-shrink-0 flex items-center justify-center indicator-" + qIdx;
+          indicator.innerHTML = '<div class="w-1.5 h-1.5 rounded-full bg-white"></div>';
+        } else {
+          btn.className = "w-full text-left p-4 rounded-lg border border-slate-200 hover:border-pakgreen hover:bg-green-50 text-slate-800 text-sm font-medium transition-all flex items-center group option-btn-q" + qIdx;
+          indicator.className = "w-4 h-4 rounded-full border-2 border-slate-300 group-hover:border-pakgreen mr-3 flex-shrink-0 flex items-center justify-center indicator-" + qIdx;
+          indicator.innerHTML = '';
+        }
+      });
+    }
+
+    function updateAnsweredStatus() {
+      const count = Object.keys(userAnswers).length;
+      const total = currentQuizData.length;
+      document.getElementById('answeredStatus').innerText = `Answered ${count} of ${total} questions`;
+    }
+
+    function submitQuiz() {
+      if (isSubmitted) return;
+      isSubmitted = true;
+      document.getElementById('submitBar').classList.add('hidden');
+
+      let score = 0;
+      currentQuizData.forEach((q, qIdx) => {
+        const userOpt = userAnswers[qIdx];
+        const isCorrect = userOpt === q.answer;
+        if (isCorrect) score++;
+
+        // Reveal explanation
+        document.getElementById(`expl-q${qIdx}`).classList.remove('hidden');
+
+        // Update badge
+        const badgeEl = document.getElementById(`badge-q${qIdx}`);
+        if (isCorrect) {
+          badgeEl.innerHTML = '<span class="flex items-center gap-1 text-xs font-bold text-green-800 bg-green-100 px-2.5 py-1 rounded-full border border-green-200">✓ Correct</span>';
+        } else {
+          badgeEl.innerHTML = '<span class="flex items-center gap-1 text-xs font-bold text-rose-800 bg-rose-100 px-2.5 py-1 rounded-full border border-rose-200">✕ Incorrect</span>';
+        }
+
+        // Style buttons
+        q.options.forEach((o, oIdx) => {
+          const btn = document.getElementById(`btn-q${qIdx}-o${oIdx}`);
+          const indicator = btn.querySelector('.indicator-' + qIdx);
+          btn.disabled = true;
+
+          if (o === q.answer) {
+            btn.className = "w-full text-left p-4 rounded-lg border-2 border-pakgreen bg-green-50 text-slate-900 font-semibold text-sm transition-all flex items-center";
+            indicator.className = "w-4 h-4 rounded-full border-2 border-pakgreen bg-pakgreen mr-3 flex-shrink-0 flex items-center justify-center";
+            indicator.innerHTML = '<div class="w-1.5 h-1.5 rounded-full bg-white"></div>';
+          } else if (o === userOpt && !isCorrect) {
+            btn.className = "w-full text-left p-4 rounded-lg border-2 border-rose-400 bg-rose-50 text-rose-950 font-medium text-sm transition-all flex items-center";
+            indicator.className = "w-4 h-4 rounded-full border-2 border-rose-500 bg-rose-500 mr-3 flex-shrink-0 flex items-center justify-center";
+            indicator.innerHTML = '<div class="w-1.5 h-1.5 rounded-full bg-white"></div>';
+          } else {
+            btn.className = "w-full text-left p-4 rounded-lg border border-slate-200 text-slate-400 opacity-60 text-sm font-medium transition-all flex items-center";
+            indicator.className = "w-4 h-4 rounded-full border-2 border-slate-300 mr-3 flex-shrink-0 flex items-center justify-center";
+          }
+        });
+      });
+
+      // Show score box
+      const total = currentQuizData.length;
+      const percent = Math.round((score / total) * 100);
+      document.getElementById('scoreBadge').innerText = `${score}/${total}`;
+      document.getElementById('scorePercent').innerText = `${percent}%`;
+      document.getElementById('scoreBar').style.width = `${percent}%`;
+      
+      let gradeText = '⚠️ Needs Revision';
+      if (percent >= 80) gradeText = '🌟 Excellent';
+      else if (percent >= 60) gradeText = '👍 Good Effort';
+      else if (percent >= 50) gradeText = '📈 Pass';
+      document.getElementById('scoreGrade').innerText = gradeText;
+
+      document.getElementById('scoreBox').classList.remove('hidden');
+      window.scrollTo({ top: document.getElementById('scoreBox').offsetTop - 80, behavior: 'smooth' });
+    }
+
+    function resetQuiz() {
+      currentQuizData = [];
+      userAnswers = {};
+      isSubmitted = false;
+      document.getElementById('quizContainer').classList.add('hidden');
+      document.getElementById('scoreBox').classList.add('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function showError(msg) {
+      const box = document.getElementById('errorBox');
+      const text = document.getElementById('errorText');
+      if (msg) {
+        text.innerText = msg;
+        box.classList.remove('hidden');
+      } else {
+        box.classList.add('hidden');
+      }
+    }
+  </script>
+</body>
+</html>

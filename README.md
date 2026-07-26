@@ -1,6 +1,6 @@
-# 🇵🇰 QuizGen AI Pakistan
+# 🇵🇰 QuizGen AI Pakistan (Pure HTML + Python Serverless Architecture)
 
-An AI-powered web application that generates customized Multiple Choice Questions (MCQs) for Pakistani university students (HEC, NUST, FAST, LUMS, PU, UET, GIKI, COMSATS, and CSS candidates) using Google Gemini AI and Streamlit.
+An AI-powered web application that generates customized Multiple Choice Questions (MCQs) for Pakistani university students (HEC, NUST, FAST, LUMS, PU, UET, GIKI, COMSATS, and CSS candidates) using Google Gemini AI, pure HTML5/Tailwind CSS, and Python FastAPI Serverless backend.
 
 ---
 
@@ -12,10 +12,10 @@ Pakistani university students preparing for midterms, terminal exams, entry test
 
 ---
 
-## 🔗 Live Demo
+## 🔗 Live Demo & Architecture
 
-- **Live App**: [QuizGen AI Pakistan on Vercel](https://quizgen-ai-pakistan.vercel.app) *(Replace with your actual Vercel deployment URL)*
-- **GitHub Repository**: `https://github.com/your-username/quizgen-ai-pakistan`
+- **Architecture**: **Zero Streamlit Dependency** — Converted to 100% pure HTML5 + Tailwind CSS + Vanilla JS (`/static/index.html`) communicating with a stateless Python FastAPI Serverless backend (`/api/index.py`).
+- **Live Deploy**: Fully ready for 1-Click deployment on Vercel's global Edge & Serverless network.
 
 ---
 
@@ -27,9 +27,9 @@ Pakistani university students preparing for midterms, terminal exams, entry test
   - **Difficulty Scaling**: Choose between **Easy**, **Medium**, and **Hard** levels.
   - **Question Count**: Select between 1 and 20 MCQs per quiz.
 - **🤖 Powered by Google Gemini AI**: Fast, intelligent MCQ generation formatted in clean JSON structure.
-- **⚡ Interactive Evaluation**: Answer questions on an intuitive Streamlit interface and get instant auto-graded results.
+- **⚡ Interactive Evaluation**: Answer questions on an intuitive HTML5 interface and get instant auto-graded results.
 - **💡 Step-by-Step Explanations**: Understand *why* an answer is correct with clear explanation boxes for every question.
-- **🚀 One-Click Vercel Ready**: Pre-configured with `vercel.json` for seamless deployment.
+- **🚀 One-Click Vercel Ready**: Pre-configured with `vercel.json` for seamless zero-config serverless deployment.
 
 ---
 
@@ -43,20 +43,20 @@ Generate {num} MCQs on topic {topic} at {difficulty} level for Pakistani univers
 
 ---
 
-## 🛠️ Tech Stack
+## 🛠️ Tech Stack (Zero Streamlit Dependency)
 
 - **Language**: Python 3.10
-- **Frontend / Framework**: [Streamlit](https://streamlit.io/) (v1.38.0)
-- **AI Model & SDK**: [Google Generative AI](https://pypi.org/project/google-generativeai/) (`google-generativeai` v0.8.3, Gemini 1.5 Flash / 2.0)
-- **Environment Management**: `python-dotenv` (v1.0.1)
+- **Frontend / UI**: Pure HTML5, Tailwind CSS (via CDN), Vanilla JavaScript (`/static/index.html`)
+- **Backend API**: FastAPI (v0.115.0) + Uvicorn (`/api/index.py`, `/main.py`)
+- **AI Model & SDK**: [Google Generative AI](https://pypi.org/project/google-generativeai/) (`google-generativeai` v0.8.3, Gemini 1.5 Flash)
 - **Deployment Platform**: [Vercel](https://vercel.com) via Serverless Python runtime (`vercel.json`)
 
 ---
 
-## 🚀 How to Run Locally
+## 🚀 How to Run Locally on Your Laptop
 
 ### 1. Prerequisites
-- Python 3.10 installed on your system.
+- Python 3.10+ installed on your system.
 - A Google Gemini API Key from [Google AI Studio](https://aistudio.google.com/).
 
 ### 2. Clone Repository & Navigate
@@ -65,66 +65,45 @@ git clone https://github.com/your-username/quizgen-ai-pakistan.git
 cd quizgen-ai-pakistan
 ```
 
-### 3. Create Virtual Environment & Install Dependencies
+### 3. Install Dependencies
 ```bash
-python -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-### 4. Set Environment Variables
-Create a `.env` file in the project root:
-```env
-GEMINI_API_KEY="your_google_gemini_api_key_here"
-```
-
-### 5. Launch the Streamlit App
+### 4. Set Environment Variable
 ```bash
-streamlit run app.py
+export GEMINI_API_KEY="your_google_gemini_api_key_here" # On Windows PowerShell: $env:GEMINI_API_KEY="your_key"
 ```
-Open your browser and navigate to `http://localhost:8501`.
+
+### 5. Launch Local Server
+```bash
+python main.py
+```
+Open your browser and navigate to `http://localhost:8000`!
 
 ---
 
-## 🌐 Deployment Guide (Vercel & Streamlit Cloud)
+## 🌐 How to Deploy on Vercel (1-Click Ready)
 
-### 💡 Important Fact: Vercel & React
-**Vercel natively supports React!** (In fact, Vercel is the creator of Next.js and the industry leader for hosting React and Vite web applications). When you deploy this repository to Vercel, it hosts the interactive React front-end automatically on its global Edge Network.
+Because we have removed Streamlit and converted the frontend to pure HTML/CSS/JS with a stateless Python Serverless API, this repository is **100% natively compatible with Vercel**:
 
----
-
-### Option A: Deploy on Vercel (React Frontend + Python Serverless API)
-This codebase is pre-configured with `vercel.json` and `/api/index.py` (FastAPI + Gemini AI) for 100% Vercel compatibility:
 1. **Push Code to GitHub**:
    ```bash
    git init
    git add .
-   git commit -m "Initial commit for QuizGen AI Pakistan"
+   git commit -m "Initial commit: Pure HTML + Python Serverless"
    git branch -M main
    git remote add origin https://github.com/your-username/quizgen-ai-pakistan.git
    git push -u origin main
    ```
 2. **Import into Vercel**:
    - Go to [Vercel Dashboard](https://vercel.com/new) and import your GitHub repository.
-   - Vercel will automatically build the Vite React SPA and configure the Python serverless runtime for `/api/index.py`.
-3. **Set Environment Variable**:
+   - Vercel will automatically detect `vercel.json`, serving `/static/index.html` at root and `/api/index.py` as a Python serverless function!
+3. **Set Environment Variable on Vercel**:
    - In Vercel Project Settings -> **Environment Variables**:
      - Key: `GEMINI_API_KEY`
      - Value: `your_google_gemini_api_key`
-4. **Deploy**: Click **Deploy**. Your interactive web app and Python serverless API will be live instantly!
-
----
-
-### Option B: Deploy Streamlit (`app.py`) on Streamlit Community Cloud
-Because Streamlit (`app.py`) relies on persistent WebSocket connections (which can time out on stateless serverless platforms like AWS Lambda / Vercel), the official zero-configuration hosting platform for pure Streamlit UI scripts is **Streamlit Community Cloud**:
-1. Go to [share.streamlit.io](https://share.streamlit.io/).
-2. Click **New app** and select your GitHub repository.
-3. Set Main file path to `app.py`.
-4. In **Advanced Settings -> Secrets**, add:
-   ```toml
-   GEMINI_API_KEY = "your_google_gemini_api_key"
-   ```
-5. Click **Deploy**!
+4. **Deploy**: Click **Deploy**. Your app will be live globally within 30 seconds!
 
 ---
 
