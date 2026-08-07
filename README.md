@@ -98,7 +98,8 @@ Because we have removed Streamlit and converted the frontend to pure HTML/CSS/JS
    ```
 2. **Import into Vercel**:
    - Go to [Vercel Dashboard](https://vercel.com/new) and import your GitHub repository.
-   - Vercel will automatically detect `vercel.json`, serving `/static/index.html` at root and `/api/index.py` as a Python serverless function!
+   - **IMPORTANT FOR VERCEL SETTINGS**: When configuring the project, set **Framework Preset** to **Other** (or **None**). If your project previously had Streamlit settings or an old build command, go to **Settings -> General** in Vercel, scroll to **Build & Development Settings**, toggle **Override** OFF, and leave Build Command / Output Directory empty!
+   - Vercel will automatically detect `vercel.json`, serving `/static/index.html` at root and `/api/index.py` as a stateless Python serverless function!
 3. **Set Environment Variable on Vercel**:
    - In Vercel Project Settings -> **Environment Variables**:
      - Key: `GEMINI_API_KEY`
